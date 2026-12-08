@@ -217,77 +217,83 @@ CREATE TABLE grades (student_id INTEGER, course_id INTEGER, grade INTEGER, exam_
         /* SQL-TASKS:START */
         window.SQL_TASKS = [
             {
-                id: 1,
-                difficulty: 2,
-                type: 'select',
-                text: 'Выведите студентов со средним баллом не ниже 4.5. Столбцы: ФИО, средний_балл.',
-                hint: 'JOIN students-grades, GROUP BY студенту, условие HAVING AVG(grade) >= 4.5.'
+                "id": 1,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите ФИО, факультеты и стипендии студентов второго курса. Столбцы: full_name, faculty, scholarship.",
+                "hint": "Используйте SELECT из students и условие WHERE по year_of_study."
             },
             {
-                id: 2,
-                difficulty: 2,
-                type: 'select',
-                text: 'Выведите курсы, средняя оценка по которым выше общей средней оценки по всем экзаменам. Столбцы: курс, средняя_оценка.',
-                hint: 'Общая средняя по всем экзаменам — подзапрос SELECT AVG(grade) FROM grades; сравните с ним средние по курсам в HAVING.'
+                "id": 2,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите ФИО и стипендии студентов факультетов «Информатика» или «Математика» со стипендией не менее 2000. Столбцы: full_name, scholarship.",
+                "hint": "Используйте IN для факультетов и AND для условия по стипендии."
             },
             {
-                id: 3,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью коррелированного NOT EXISTS выведите студентов, у которых нет ни одного экзамена в семестре 2 (semester курса = 2). Столбцы: ФИО, факультет.',
-                hint: 'В подзапросе соедините grades с courses и отберите оценки студента по курсам 2-го семестра; внешний запрос выводит студентов, для которых таких оценок нет.'
+                "id": 3,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите трех преподавателей с наибольшим стажем. При равном стаже выбирайте меньший id. Столбцы: full_name, experience_years.",
+                "hint": "Используйте ORDER BY experience_years DESC, id ASC и LIMIT."
             },
             {
-                id: 4,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью ROW_NUMBER() определите лучшего студента (по среднему баллу) каждого факультета. Столбцы: факультет, ФИО, средний_балл.',
-                hint: 'Сначала посчитайте средний балл каждого студента (GROUP BY), затем в подзапросе/CTE примените ROW_NUMBER() OVER (PARTITION BY факультет ORDER BY средний_балл DESC) и оставьте номер 1.'
+                "id": 4,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Посчитайте количество оценок 5 в таблице grades. Выведите одно число.",
+                "hint": "Используйте COUNT(*) и WHERE по grade."
             },
             {
-                id: 5,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью CASE постройте сводку по оценкам: «отлично» (5), «хорошо» (4), «удовлетворительно» (3), «неудовлетворительно» (2). Столбцы: категория, количество_оценок.',
-                hint: 'CASE grade WHEN 5 THEN ... END задайте категорию, сгруппируйте по ней и посчитайте COUNT(*).'
+                "id": 5,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите id курсов, средняя оценка по которым не ниже 4. Столбцы: course_id, средняя оценка.",
+                "hint": "Используйте GROUP BY course_id и HAVING AVG(grade) >= 4."
             },
             {
-                id: 6,
-                difficulty: 2,
-                type: 'select',
-                text: 'Выведите оценки по курсу «Базы данных», указав ФИО студента, оценку и ФИО преподавателя этого курса. Столбцы: ФИО_студента, оценка, ФИО_преподавателя.',
-                hint: 'Цепочка JOIN: grades → students, grades → courses (фильтр по названию курса), courses → teachers.'
+                "id": 6,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите названия курсов и ФИО их преподавателей. Столбцы: courses.course_name, teachers.full_name.",
+                "hint": "Соедините courses и teachers по teacher_id = id."
             },
             {
-                id: 7,
-                difficulty: 2,
-                type: 'select',
-                text: 'Подсчитайте число экзаменов по месяцам, используя strftime(\'%m\', exam_date). Столбцы: месяц, количество_экзаменов.',
-                hint: 'strftime(\'%m\', exam_date) возвращает номер месяца как текст («01» ... «12»); сгруппируйте по этому выражению и посчитайте COUNT(*).'
+                "id": 7,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите ФИО и стипендии студентов со стипендией выше средней по всем студентам. Столбцы: full_name, scholarship.",
+                "hint": "Среднюю стипендию вычислите подзапросом с AVG(scholarship)."
             },
             {
-                id: 8,
-                difficulty: 3,
-                type: 'dml',
-                checkTables: ['students'],
-                text: 'Увеличьте стипендию на 300 студентам, у которых нет ни одной оценки ниже 4. Проверяется итоговое состояние таблицы students.',
-                hint: 'UPDATE ... WHERE NOT EXISTS (SELECT 1 FROM grades ... WHERE grade < 4) — прибавка тем, у кого минимум оценок не ниже 4.'
+                "id": 8,
+                "difficulty": 2,
+                "type": "dml",
+                "checkTables": [
+                    "students"
+                ],
+                "text": "Увеличьте стипендию на 300 студентам первого курса, получающим меньше 2000.",
+                "hint": "Используйте UPDATE с двумя условиями WHERE и прибавьте 300."
             },
             {
-                id: 9,
-                difficulty: 2,
-                type: 'dml',
-                checkTables: ['grades'],
-                text: 'Удалите из таблицы grades все неудовлетворительные оценки (grade меньше 3). Проверяется итоговое состояние таблицы grades.',
-                hint: 'DELETE FROM grades WHERE grade < 3.'
+                "id": 9,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "grades"
+                ],
+                "text": "Удалите из grades все оценки ниже 3.",
+                "hint": "Используйте DELETE FROM с условием по grade."
             },
             {
-                id: 10,
-                difficulty: 3,
-                type: 'transaction',
-                checkTables: ['teachers', 'courses', 'grades'],
-                text: 'В одной транзакции: добавьте преподавателя (id 307, «Смирнова Наталья Викторовна», кафедра «Программная инженерия», должность «Доцент», стаж 9), курс (id 209, «Компьютерные сети», преподаватель 307, кредиты 4, семестр 2) и поставьте студенту с id 1009 оценку 5 по новому курсу с датой 2023-06-28. Завершите транзакцию командой COMMIT. Проверяются таблицы teachers, courses, grades.',
-                hint: 'Три INSERT внутри одной транзакции: BEGIN TRANSACTION ... COMMIT.'
+                "id": 10,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "courses"
+                ],
+                "text": "Добавьте в courses курс: id = 209, course_name = «Компьютерные сети», teacher_id = 301, credits = 4, semester = 2.",
+                "hint": "Используйте INSERT INTO, перечислив столбцы и соответствующие значения."
             }
         ];
         /* SQL-TASKS:END */

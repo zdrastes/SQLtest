@@ -160,7 +160,7 @@ async function main() {
         assert(new Set(page.tasks.map(t => t.id)).size === 10, `${variantName}: уникальные id`);
 
         page.tasks.forEach(task => {
-            assert([1, 2, 3].includes(task.difficulty), `${variantName}/${task.id}: сложность 1..3`);
+            assert([1, 2].includes(task.difficulty), `${variantName}/${task.id}: сложность 1..2`);
             assert(['select', 'dml', 'transaction'].includes(task.type), `${variantName}/${task.id}: тип`);
             assert(typeof task.hint === 'string' && task.hint.length > 10, `${variantName}/${task.id}: подсказка`);
             assert(typeof task.text === 'string' && task.text.length > 10, `${variantName}/${task.id}: текст`);
@@ -225,63 +225,46 @@ async function main() {
         return checker.buildFreshDatabase(SQL);
     }
 
+    for (const variantName of VARIANTS) {
+        const page = pages[variantName];
+        const e = expectedAll[variantName];
+        let db = buildDatabase(page);
+        const wrong = db.exec(solutions[variantName][1]);
+        assert(!checker.compareRowSets(wrong[0].values, e[4].rows).ok,
+            variantName + ': ответ другого задания не проходит');
+        db.close();
+
+        db = buildDatabase(page);
+        const equivalent = db.exec('SELECT * FROM (' + solutions[variantName][7].replace(/;\s*$/, '') + ') AS q;');
+        assert(checker.compareRowSets(equivalent[0].values, e[7].rows).ok,
+            variantName + ': эквивалентный SELECT проходит');
+        db.close();
+
+        for (const id of [8, 9, 10]) {
+            db = buildDatabase(page);
+            const task = page.tasks.find(t => t.id === id);
+            const table = task.checkTables[0];
+            const original = checker.selectAllRows(db, table, Object.keys(page.data[table][0]));
+            assert(!checker.compareRowSets(original, e[id].tables[table].rows).ok,
+                variantName + '/' + id + ': неизмененная таблица не проходит');
+            db.close();
+        }
+    }
+
     {
-        // variant1: неверный порог в HAVING дает другой результат
-        let db = buildDatabase(pages.variant1);
-        let wrong = db.exec('SELECT t.name, SUM(s.quantity) FROM types t JOIN goods g ON g.type_id = t.id JOIN stock s ON s.goods_id = g.id GROUP BY t.id HAVING SUM(s.quantity) > 15;');
-        assert(!checker.compareRowSets(wrong[0].values, expectedAll.variant1[2].rows).ok,
-            'variant1: неверный HAVING не проходит');
+        const db = buildDatabase(pages.variant1);
+        const wrong = db.exec('SELECT warehouse_id, SUM(quantity) FROM stock GROUP BY warehouse_id;');
+        assert(!checker.compareRowSets(wrong[0].values, expectedAll.variant1[5].rows).ok,
+            'variant1: пропущенный HAVING не проходит');
         db.close();
+    }
 
-        // variant1: DELETE не по тем строкам
-        db = buildDatabase(pages.variant1);
-        db.exec('DELETE FROM stock WHERE quantity = 5;');
-        let gotStock = checker.selectAllRows(db, 'stock', Object.keys(pages.variant1.data.stock[0]));
-        assert(!checker.compareRowSets(gotStock, expectedAll.variant1[9].tables.stock.rows).ok,
-            'variant1: неверный DELETE не проходит');
-        db.close();
-
-        // variant1: альтернативная формулировка корректного решения (NOT IN вместо NOT EXISTS)
-        db = buildDatabase(pages.variant1);
-        const alternative = db.exec('SELECT name, brand FROM goods WHERE id NOT IN (SELECT goods_id FROM stock);');
-        assert(checker.compareRowSets(alternative[0].values, expectedAll.variant1[3].rows).ok,
-            'variant1: альтернативная формулировка (NOT IN) проходит проверку');
-        db.close();
-
-        // variant1: другой порядок столбцов в SELECT фиксируется
-        db = buildDatabase(pages.variant1);
-        const reordered = db.exec("SELECT g.brand, g.name, g.price FROM goods g JOIN types t ON t.id = g.type_id WHERE t.name = 'Обувь' ORDER BY g.price DESC;");
-        assert(!checker.compareRowSets(reordered[0].values, expectedAll.variant1[1].rows).ok,
-            'variant1: другой порядок столбцов фиксируется');
-        db.close();
-
-        // variant1: псевдонимы столбцов не влияют на проверку
-        db = buildDatabase(pages.variant1);
-        const aliased = db.exec("SELECT g.name AS n, g.brand AS b, g.price AS p FROM goods g JOIN types t ON t.id = g.type_id WHERE t.name = 'Обувь' ORDER BY g.price DESC;");
-        assert(checker.compareRowSets(aliased[0].values, expectedAll.variant1[1].rows).ok,
-            'variant1: псевдонимы столбцов не влияют на проверку');
-        db.close();
-
-        // variant2: слишком широкое условие UPDATE меняет лишних сотрудников
-        db = buildDatabase(pages.variant2);
-        db.exec('UPDATE employees SET salary = salary * 1.15 WHERE id IN (SELECT employee_id FROM employee_projects GROUP BY employee_id HAVING SUM(hours_worked) >= 60);');
-        let gotEmployees = checker.selectAllRows(db, 'employees', Object.keys(pages.variant2.data.employees[0]));
-        assert(!checker.compareRowSets(gotEmployees, expectedAll.variant2[8].tables.employees.rows).ok,
+    {
+        const db = buildDatabase(pages.variant2);
+        db.exec('UPDATE employees SET salary = salary * 1.1 WHERE department_id = 2;');
+        const got = checker.selectAllRows(db, 'employees', Object.keys(pages.variant2.data.employees[0]));
+        assert(!checker.compareRowSets(got, expectedAll.variant2[8].tables.employees.rows).ok,
             'variant2: слишком широкое условие UPDATE не проходит');
-        db.close();
-
-        // variant3: решение одного задания не совпадает с эталоном другого
-        db = buildDatabase(pages.variant3);
-        const wrongTask = db.exec(solutions.variant3[1]);
-        assert(!checker.compareRowSets(wrongTask[0].values, expectedAll.variant3[2].rows).ok,
-            'variant3: решение задания 1 не совпадает с эталоном задания 2');
-        db.close();
-
-        // variant4: сегменты без клиентов без заказов (JOIN вместо LEFT JOIN) не проходят
-        db = buildDatabase(pages.variant4);
-        const wrongSegments = db.exec("SELECT CASE WHEN SUM(o.total_amount) > 100000 THEN 'VIP' WHEN SUM(o.total_amount) >= 30000 THEN 'Постоянный' WHEN SUM(o.total_amount) > 0 THEN 'Новый' ELSE 'Без заказов' END, COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id ORDER BY COUNT(*) DESC;");
-        assert(!checker.compareRowSets(wrongSegments[0].values, expectedAll.variant4[7].rows).ok,
-            'variant4: JOIN вместо LEFT JOIN теряет сегмент «Без заказов»');
         db.close();
     }
 

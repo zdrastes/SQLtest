@@ -241,77 +241,83 @@ CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, quantity INTEGER
         /* SQL-TASKS:START */
         window.SQL_TASKS = [
             {
-                id: 1,
-                difficulty: 2,
-                type: 'select',
-                text: 'Выведите клиентов, сумма чьих заказов превышает 100000. Столбцы: клиент, сумма_заказов.',
-                hint: 'JOIN customers-orders, GROUP BY клиенту и условие HAVING SUM(total_amount) > 100000.'
+                "id": 1,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите id, суммы и даты доставленных заказов. Столбцы: id, total_amount, order_date.",
+                "hint": "Выберите нужные столбцы из orders и отфильтруйте по status."
             },
             {
-                id: 2,
-                difficulty: 2,
-                type: 'select',
-                text: 'Коррелированным подзапросом выведите товары, цена которых выше средней цены товаров их категории. Столбцы: товар, цена.',
-                hint: 'В коррелированном подзапросе считайте среднюю цену товаров той же категории (внутренняя таблица ссылается на внешнюю по category_id).'
+                "id": 2,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите названия и цены товаров стоимостью от 3000 до 40000 включительно, которые есть на складе (остаток больше нуля). Столбцы: product_name, price.",
+                "hint": "Используйте BETWEEN для цены и AND для проверки stock_quantity."
             },
             {
-                id: 3,
-                difficulty: 2,
-                type: 'select',
-                text: 'Self-join: выведите иерархию категорий — имя категории и имя её родительской категории (у категорий верхнего уровня родительская категория равна NULL). Столбцы: категория, родительская_категория.',
-                hint: 'Соедините categories с ней же самой: LEFT JOIN categories parent ON parent.id = child.parent_category_id — LEFT JOIN сохранит категории без родителя.'
+                "id": 3,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите три самых дорогих товара. При равной цене выбирайте меньший id. Столбцы: product_name, price.",
+                "hint": "Используйте ORDER BY price DESC, id ASC и LIMIT."
             },
             {
-                id: 4,
-                difficulty: 3,
-                type: 'select',
-                text: 'Оконной функцией RANK() постройте рейтинг всех клиентов по сумме заказов, включая клиентов без заказов (их сумма равна 0). Столбцы: клиент, сумма_заказов, ранг.',
-                hint: 'LEFT JOIN + COALESCE(SUM(total_amount), 0) даст клиентов без заказов с нулевой суммой; RANK() OVER (ORDER BY сумма_заказов DESC) постройте поверх подзапроса.'
+                "id": 4,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Посчитайте общую сумму доставленных заказов. Выведите одно число.",
+                "hint": "Используйте SUM(total_amount) и WHERE по статусу заказа."
             },
             {
-                id: 5,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью ROW_NUMBER() выведите три товара с наибольшей выручкой (выручка = SUM(quantity * price) по order_items). Столбцы: товар, выручка.',
-                hint: 'Сначала посчитайте выручку по товарам (JOIN order_items-products, GROUP BY), затем в подзапросе примените ROW_NUMBER() OVER (ORDER BY выручка DESC) и оставьте номер <= 3.'
+                "id": 5,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите id клиентов, сделавших минимум два заказа. Столбцы: customer_id, количество заказов.",
+                "hint": "Сгруппируйте orders по customer_id и примените HAVING к COUNT(*)."
             },
             {
-                id: 6,
-                difficulty: 2,
-                type: 'select',
-                text: 'С помощью NOT EXISTS выведите товары, которые ни разу не были заказаны. Столбцы: товар, цена.',
-                hint: 'NOT EXISTS с подзапросом по order_items для каждого товара.'
+                "id": 6,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите номера заказов, ФИО клиентов и суммы заказов. Столбцы: orders.id, customers.full_name, orders.total_amount.",
+                "hint": "Соедините orders и customers по customer_id = id."
             },
             {
-                id: 7,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью CASE и COALESCE распределите клиентов по сегментам: «VIP» (сумма заказов больше 100000), «Постоянный» (30000–100000), «Новый» (меньше 30000), «Без заказов» (заказов нет). Столбцы: сегмент, количество_клиентов.',
-                hint: 'Сначала в подзапросе посчитайте сумму заказов каждого клиента (LEFT JOIN + COALESCE(SUM(total_amount), 0)), затем внешним запросом распределите клиентов по сегментам через CASE и сгруппируйте по сегменту.'
+                "id": 7,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите названия и цены товаров, которые стоят дороже средней цены всех товаров. Столбцы: product_name, price.",
+                "hint": "Используйте подзапрос с AVG(price) для сравнения цены."
             },
             {
-                id: 8,
-                difficulty: 2,
-                type: 'dml',
-                checkTables: ['orders'],
-                text: 'Сделайте скидку 10% (total_amount = total_amount * 0.9) для заказов в статусе «обработка» с суммой больше 30000. Проверяется итоговое состояние таблицы orders.',
-                hint: 'Один UPDATE с двумя условиями в WHERE: статус и сумма.'
+                "id": 8,
+                "difficulty": 2,
+                "type": "dml",
+                "checkTables": [
+                    "orders"
+                ],
+                "text": "Уменьшите сумму на 10% у заказов в статусе «обработка» с суммой больше 30000.",
+                "hint": "Используйте UPDATE с двумя условиями WHERE и умножьте total_amount на 0.9."
             },
             {
-                id: 9,
-                difficulty: 2,
-                type: 'dml',
-                checkTables: ['products'],
-                text: 'Удалите товары с нулевым остатком на складе, которые ни разу не были заказаны. Проверяется итоговое состояние таблицы products.',
-                hint: 'DELETE ... WHERE stock_quantity = 0 AND NOT EXISTS (SELECT 1 FROM order_items ...).'
+                "id": 9,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "products"
+                ],
+                "text": "Удалите из products товары с нулевым остатком (stock_quantity = 0).",
+                "hint": "Используйте DELETE FROM и условие WHERE по stock_quantity."
             },
             {
-                id: 10,
-                difficulty: 3,
-                type: 'transaction',
-                checkTables: ['orders', 'order_items', 'products'],
-                text: 'В одной транзакции: оформите заказ (id 1015, клиент 8, дата 2023-10-15, статус «новый») с двумя позициями: товар 105 в количестве 1 по цене 38990 и товар 111 в количестве 1 по цене 4599; установите total_amount заказа равным 43589; уменьшите stock_quantity обоих товаров на купленное количество. Завершите транзакцию командой COMMIT. Проверяются таблицы orders, order_items, products.',
-                hint: 'BEGIN TRANSACTION; INSERT заказа; два INSERT позиций в order_items; два UPDATE остатков в products; COMMIT.'
+                "id": 10,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "categories"
+                ],
+                "text": "Добавьте в categories категорию: id = 9, category_name = «Аксессуары», parent_category_id = 1.",
+                "hint": "Используйте INSERT INTO, перечислив столбцы и соответствующие значения."
             }
         ];
         /* SQL-TASKS:END */
