@@ -18,7 +18,8 @@
     var SQLJS_VERSION = '1.13.0';
     var SQLJS_BASE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/' + SQLJS_VERSION + '/';
     var FLOAT_TOLERANCE = 0.01;
-    var PROGRESS_KEY_PREFIX = 'sqltest.progress.';
+    // Новая редакция заданий: не переносим отметки старого набора.
+    var PROGRESS_KEY_PREFIX = 'sqltest.progress.basic-intermediate-v1.';
     var MISMATCH_SAMPLE_SIZE = 3;
 
     var enginePromise = null;

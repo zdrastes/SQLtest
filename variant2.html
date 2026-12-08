@@ -214,77 +214,83 @@ CREATE TABLE employee_projects (employee_id INTEGER, project_id INTEGER, role TE
         /* SQL-TASKS:START */
         window.SQL_TASKS = [
             {
-                id: 1,
-                difficulty: 2,
-                type: 'select',
-                text: 'Выведите отделы, средняя зарплата в которых выше средней зарплаты по всей компании. Столбцы: отдел, средняя_зарплата.',
-                hint: 'Посчитайте AVG(salary) по отделам (GROUP BY) и в HAVING сравните его с подзапросом SELECT AVG(salary) FROM employees.'
+                "id": 1,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите ФИО, должности и зарплаты сотрудников, получающих больше 80000. Столбцы: full_name, position, salary.",
+                "hint": "Используйте SELECT из employees с условием WHERE по salary."
             },
             {
-                id: 2,
-                difficulty: 2,
-                type: 'select',
-                text: 'Коррелированным подзапросом выведите сотрудников, чья зарплата выше средней зарплаты по их отделу. Столбцы: ФИО, должность, зарплата.',
-                hint: 'В коррелированном подзапросе для каждого сотрудника посчитайте среднюю зарплату его отдела: внутренняя таблица ссылается на внешнюю по department_id.'
+                "id": 2,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите ФИО и зарплаты сотрудников отделов 2 или 4 с зарплатой от 50000 до 100000 включительно. Столбцы: full_name, salary.",
+                "hint": "Используйте IN для department_id и BETWEEN для зарплаты, соедините условия AND."
             },
             {
-                id: 3,
-                difficulty: 2,
-                type: 'select',
-                text: 'С помощью NOT EXISTS выведите проекты, в которых нет ни одного сотрудника с ролью «Тестировщик». Столбцы: название_проекта, клиент.',
-                hint: 'Для каждого проекта проверьте отсутствие строки в employee_projects с role = \'Тестировщик\' через NOT EXISTS.'
+                "id": 3,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Выведите три проекта с наибольшим бюджетом. При равном бюджете выбирайте меньший id. Столбцы: name, budget.",
+                "hint": "Отсортируйте по budget DESC, id ASC и примените LIMIT."
             },
             {
-                id: 4,
-                difficulty: 3,
-                type: 'select',
-                text: 'Оконной функцией RANK() присвойте сотрудникам ранг по зарплате внутри их отдела (по убыванию). Столбцы: ФИО, отдел, зарплата, ранг.',
-                hint: 'RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) — разбейте сотрудников на отделы и проранжируйте зарплаты внутри каждого.'
+                "id": 4,
+                "difficulty": 1,
+                "type": "select",
+                "text": "Посчитайте среднюю зарплату всех сотрудников. Выведите одно число.",
+                "hint": "Используйте агрегатную функцию AVG по столбцу salary."
             },
             {
-                id: 5,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью ROW_NUMBER() выведите два самых дорогих проекта каждого клиента. Столбцы: клиент, проект, бюджет, номер_в_рейтинге.',
-                hint: 'Во вложенном запросе примените ROW_NUMBER() OVER (PARTITION BY client ORDER BY budget DESC), затем во внешнем оставьте строки с номером <= 2.'
+                "id": 5,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите id сотрудников, суммарно отработавших на проектах более 100 часов. Столбцы: employee_id, суммарное количество часов.",
+                "hint": "Сгруппируйте employee_projects по employee_id и используйте HAVING с SUM(hours_worked)."
             },
             {
-                id: 6,
-                difficulty: 2,
-                type: 'select',
-                text: 'Self-join: выведите сотрудников, которые получают больше руководителя своего отдела. Столбцы: ФИО_сотрудника, зарплата_сотрудника, ФИО_руководителя, зарплата_руководителя.',
-                hint: 'Руководитель отдела определяется через departments.manager_id → employees.id. Соедините employees с departments и с employees (руководитель) и сравните зарплаты.'
+                "id": 6,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите ФИО сотрудников и названия их отделов. Столбцы: employees.full_name, departments.name.",
+                "hint": "Соедините employees и departments по department_id = id."
             },
             {
-                id: 7,
-                difficulty: 3,
-                type: 'select',
-                text: 'С помощью CASE распределите сотрудников по грейдам: «junior» (зарплата меньше 70000), «middle» (70000–90000), «senior» (больше 90000). Столбцы: грейд, количество_сотрудников, суммарный_фонд_оплаты.',
-                hint: 'CASE по salary определите грейд, затем стандартная агрегация: GROUP BY + COUNT(*) + SUM(salary).'
+                "id": 7,
+                "difficulty": 2,
+                "type": "select",
+                "text": "Выведите ФИО и зарплаты сотрудников, чья зарплата выше средней по всем сотрудникам. Столбцы: full_name, salary.",
+                "hint": "Подзапрос с AVG(salary) вернет одно число для сравнения с salary."
             },
             {
-                id: 8,
-                difficulty: 3,
-                type: 'dml',
-                checkTables: ['employees'],
-                text: 'Увеличьте зарплату на 15% сотрудникам, суммарно отработавшим более 100 часов на проектах (SUM(hours_worked) по employee_projects). Проверяется итоговое состояние таблицы employees.',
-                hint: 'Подзапросом найдите employee_id с SUM(hours_worked) > 100 (GROUP BY employee_id, HAVING), затем UPDATE ... WHERE id IN (подзапрос) с salary = salary * 1.15.'
+                "id": 8,
+                "difficulty": 2,
+                "type": "dml",
+                "checkTables": [
+                    "employees"
+                ],
+                "text": "Увеличьте зарплату на 10% сотрудникам отдела с id = 2, получающим меньше 100000.",
+                "hint": "Используйте UPDATE и два условия в WHERE."
             },
             {
-                id: 9,
-                difficulty: 2,
-                type: 'dml',
-                checkTables: ['employee_projects'],
-                text: 'Удалите из employee_projects назначения с нулевым количеством отработанных часов. Проверяется итоговое состояние таблицы employee_projects.',
-                hint: 'DELETE FROM employee_projects WHERE hours_worked = 0.'
+                "id": 9,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "employee_projects"
+                ],
+                "text": "Удалите из employee_projects назначения с нулевым количеством отработанных часов.",
+                "hint": "Используйте DELETE FROM с условием по hours_worked."
             },
             {
-                id: 10,
-                difficulty: 3,
-                type: 'transaction',
-                checkTables: ['projects', 'employee_projects'],
-                text: 'В одной транзакции: создайте проект «Портал обучения» (id 5009, клиент «ООО Мебельстрой», бюджет 450000, статус planning) и назначьте на него двух сотрудников: 102 — роль «Ведущий разработчик», 80 часов; 105 — роль «Тестировщик», 50 часов. Завершите транзакцию командой COMMIT. Проверяются таблицы projects и employee_projects.',
-                hint: 'BEGIN TRANSACTION; INSERT проекта; два INSERT в employee_projects; COMMIT.'
+                "id": 10,
+                "difficulty": 1,
+                "type": "dml",
+                "checkTables": [
+                    "projects"
+                ],
+                "text": "Добавьте в projects проект: id = 5009, name = «Портал обучения», client = «ООО Мебельстрой», budget = 450000, status = planning.",
+                "hint": "Используйте INSERT INTO, перечислив столбцы и соответствующие значения."
             }
         ];
         /* SQL-TASKS:END */
