@@ -16,7 +16,7 @@
         "2": "SELECT name, price FROM goods WHERE brand IN ('Xiaomi','Samsung') AND price BETWEEN 10000 AND 40000;",
         "3": "SELECT name, price FROM goods ORDER BY price DESC, id ASC LIMIT 3;",
         "4": "SELECT COUNT(*) FROM goods WHERE brand = 'Adidas';",
-        "5": "SELECT warehouse_id, SUM(quantity) FROM stock GROUP BY warehouse_id HAVING SUM(quantity) > 10;",
+        "5": "SELECT warehouse_id, SUM(quantity) FROM stock GROUP BY warehouse_id HAVING SUM(quantity) > 20;",
         "6": "SELECT g.name, g.brand, g.price FROM goods g JOIN types t ON t.id = g.type_id WHERE t.name = 'Обувь';",
         "7": "SELECT name, price FROM goods WHERE price > (SELECT AVG(price) FROM goods);",
         "8": "UPDATE goods SET price = price * 1.1 WHERE brand = 'Xiaomi' AND price < 20000;",
